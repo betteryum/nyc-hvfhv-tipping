@@ -1,0 +1,41 @@
+name: Quality checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-group-b.txt
+
+      - name: Install verification dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements-group-b.txt
+
+      - name: Lint
+        run: python -m ruff check src scripts tests validation
+
+      - name: Check formatting
+        run: python -m ruff format --check src scripts tests validation
+
+      - name: Run committed-data tests
+        run: python -m pytest -q tests/group_b
+
+      - name: Verify curated evidence
+        run: python scripts/verify_public_release.py
