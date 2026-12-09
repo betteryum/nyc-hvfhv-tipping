@@ -43,6 +43,16 @@ The recorded-tip workflow is invoked through `scripts/group_a_full/run.sh` after
 setting `GROUP_A_FULL_ROOT`. Its cleaning array is
 `scripts/group_a_full/clean_month.sbatch`.
 
+## Workload design and observed resources
+
+The positive-tip population pipeline ran as one bounded-memory Slurm job. Its
+completed full-data run used 8 CPUs, took 2:53:55, and reached 4.15 GiB peak memory.
+
+Descriptive zone-and-fare aggregation used a separate 48-task monthly Slurm array.
+Up to 8 tasks ran concurrently; the final report records approximately 30 seconds
+and 4 GiB per task. These monthly tasks produced small aggregate tables rather than
+row-level copies of the population.
+
 ## Local verification
 
 ```bash

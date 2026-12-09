@@ -26,15 +26,21 @@ and prediction-integrity checks.
 
 ## Positive-tip amount model
 
-Candidate comparison used 2022-2024 for development and 2025 as a future-year
-validation period. The selected working model regresses log tip amount on log fare,
-log1p distance, pickup time, borough, platform, year, and month. Duan smearing
-converts log-scale predictions to dollar means. A Gamma model with log link provides
-a prespecified response-family comparison.
+Log-normal and Gamma candidates were fit on 2022-2024 positive-tip trips and
+compared on a future-year validation set containing 2025 positive-tip trips. Both
+used the same core adjustment set: log base fare, log1p trip distance, platform,
+calendar year, calendar month, pickup borough, pickup hour, and pickup weekday.
+The frozen candidate formulas also included prespecified platform-by-year and
+platform-by-borough interactions.
 
-The final association model is refit on all 2022-2025 positive-tip trips. Standard
-errors are clustered by 48 year-month groups. Prespecified platform interactions,
-tail exclusions, alternative outcomes, and leave-one-year-out fits assess stability.
+The log-normal candidate regresses log tip amount on those predictors, and Duan
+smearing converts log-scale predictions to mean dollars. The Gamma candidate uses
+a log link. Selection was based on 2025 prediction error; because the log-normal
+candidate had the lower RMSE, its 49-parameter primary main-effects specification
+was refit on all 2022-2025 positive-tip trips for the reported associations.
+
+Standard errors are clustered by 48 year-month groups. Tail exclusions, alternative
+outcomes, interaction analyses, and leave-one-year-out fits assess stability.
 
 ## Diagnostics
 
