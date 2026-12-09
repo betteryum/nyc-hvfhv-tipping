@@ -12,7 +12,8 @@ partitions from 2022 through 2025 and separates two questions:
 
 The full cleaned data contain **927,632,367 trips**. After the frozen eligibility
 rules, **927,013,004 trips** enter the tipping-probability workflow and
-**180,532,712 positive-tip trips** enter the tip-amount workflow.
+**180,532,712 positive-tip trips** enter the tip-amount workflow. Recorded
+positive tips therefore account for **19.47%** of eligible trips.
 
 > This is an observational analysis of recorded tips. Cash tips are not captured,
 > and the reported adjusted differences do not establish causation.
@@ -38,14 +39,20 @@ rules, **927,013,004 trips** enter the tipping-probability workflow and
 | Visualization | 927.0M eligible trips | Monthly Slurm aggregation | Maps and temporal summaries |
 
 The recorded-tip model used 741,610,404 training rows and 185,402,600 held-out
-rows. Positive-tip development used 134,416,843 trips from 2022-2024 and validation
-used 46,115,869 trips from 2025.
+rows. For the amount model, log-normal and Gamma candidates were fit on 134,416,843
+positive-tip trips from 2022-2024 and compared on 46,115,869 positive-tip trips
+from 2025. Both candidates adjusted for base fare, trip distance, platform,
+calendar year, calendar month, pickup borough, pickup hour, and pickup weekday.
+After the log-normal model achieved the lower future-year error, its primary
+main-effects specification was refit on all 180,532,712 positive-tip trips from
+2022-2025. Duan smearing converted log-scale predictions to mean dollars.
 
 ## Selected results
 
 The 2025 amount-model comparison favored log-normal regression with Duan smearing
 over Gamma regression (RMSE **$3.193 vs. $3.320**; MAE **$1.975 vs. $2.013**).
-After adjustment for fare, distance, pickup time, borough, and platform:
+After adjustment for fare, distance, platform, year, month, pickup borough, pickup
+hour, and pickup weekday:
 
 - a 10% higher fare was associated with an **8.25% higher** modeled mean positive tip;
 - Lyft trips had a **13.37% higher** modeled mean positive tip than Uber trips;
@@ -54,9 +61,10 @@ After adjustment for fare, distance, pickup time, borough, and platform:
   positive tips than Manhattan pickup trips.
 
 Sensitivity and leave-one-year-out analyses preserved the main directions.
-Diagnostics showed tail departures and underprediction in the highest 2025
-prediction decile, so the model supports adjusted population summaries rather than
-causal or individual-trip claims.
+Diagnostics showed tail departures. In the highest 2025 prediction decile,
+observed tips averaged **$18.50** while predictions averaged **$16.70**, a **9.7%**
+underprediction. The model therefore supports adjusted population summaries rather
+than causal or individual-trip claims.
 
 ## Full-population figures
 
@@ -108,7 +116,9 @@ a Slurm environment. See [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
 ## Computing profile
 
 The final positive-tip population job used 8 CPUs, completed in **2:53:55**, and
-reached **4.15 GB** peak memory. The pipeline separates monthly scans, aggregated
+reached **4.15 GiB** peak memory. A separate Slurm array summarized zones and fares
+through 48 monthly tasks, with up to 8 running concurrently; each task took about
+30 seconds and used about 4 GiB. The pipeline separates monthly scans, aggregated
 outputs, and bounded-memory model fitting so runs remain auditable and restartable.
 
 ## Data and provenance
